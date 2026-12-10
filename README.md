@@ -56,9 +56,11 @@ En FÁCIL los núcleos ocultos laten de vez en cuando. En los modos más altos, 
 
 ## Música
 
-El juego **sintetiza en tiempo real** (numpy) dos temas techno **originales** y los alterna en bucle continuo:
-- **Pop Circuit** (132 BPM): lead de sintetizador burbujeante al estilo del electro-pop de los 70.
-- **Bell Matrix** (126 BPM): campanas FM en un ciclo minimalista de 15 pasos sobre compases de 16.
+El juego **sintetiza en tiempo real** (numpy) dos temas techno-dance **originales** y los alterna en bucle continuo:
+- **Pop Circuit** (134 BPM): lead de sintetizador burbujeante al estilo del electro-pop de los 70 sobre un **bajo acid estilo 303** con acentos.
+- **Bell Matrix** (128 BPM): campanas FM en un ciclo minimalista de 15 pasos sobre compases de 16, con **bajo rolling a contratiempo**.
+
+Ambos comparten producción de pista de baile: bombo four-on-the-floor saturado, **sidechain** que bombea con cada bombo, hi-hats a semicorchea, claps y **risers/crashes** en los cambios de sección.
 
 La primera ejecución tarda un segundo en generarlos; después quedan en caché (`%APPDATA%\.pyngo_for_pyros\cache`). Los fondos laten al ritmo del BPM.
 

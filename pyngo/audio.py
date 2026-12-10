@@ -1,12 +1,15 @@
-"""Sintetizador techno procedural + reproductor de música en bucle.
+"""Sintetizador techno-dance procedural + reproductor de música en bucle.
 
 Se generan dos temas ORIGINALES (no son Popcorn ni Tubular Bells, que están
 protegidos por derechos de autor):
-  * "Pop Circuit"  - lead de sintetizador burbujeante, estilo electro-pop 70s
+  * "Pop Circuit"  - lead burbujeante electro-pop 70s sobre bajo acid 303
   * "Bell Matrix"  - campanas FM en patrón minimalista de 15 pasos
-Ambos se alternan sin fin. Si colocas archivos .ogg/.mp3/.wav/.flac en la
-carpeta music/ (por ejemplo tus propias versiones techno con licencia de
-Popcorn y Tubular Bells), el juego reproduce y alterna ESOS en su lugar.
+Producción techno-dance: bombo four-on-the-floor saturado, sidechain que
+bombea al ritmo del bombo, hi-hats a semicorchea, risers y crashes en los
+cambios de sección. Ambos se alternan sin fin. Si colocas archivos
+.ogg/.mp3/.wav/.flac en la carpeta music/ (por ejemplo tus propias versiones
+techno con licencia de Popcorn y Tubular Bells), el juego reproduce y alterna
+ESOS en su lugar.
 """
 import threading
 import time
@@ -19,7 +22,9 @@ import pygame
 from .config import CACHE_DIR, MUSIC_DIR
 
 SR = 44100
-SYNTH_VERSION = 3
+SYNTH_VERSION = 4
+POP_BPM = 134
+BELL_BPM = 128
 
 
 def mtof(m):
@@ -38,13 +43,14 @@ def _env(n, attack, decay_time):
 # ---------------------------------------------------------------- instrumentos
 @lru_cache(maxsize=None)
 def kick():
-    n = int(0.38 * SR)
+    """Bombo techno duro: caída de tono rápida, click y saturación."""
+    n = int(0.42 * SR)
     t = np.arange(n) / SR
-    f = 45 + 110 * np.exp(-t * 28)
+    f = 48 + 150 * np.exp(-t * 32)
     ph = 2 * np.pi * np.cumsum(f) / SR
-    s = np.sin(ph) * np.exp(-t * 7.5)
-    s[:120] += np.linspace(0.6, 0, 120)          # click
-    return np.tanh(s * 1.6) * 0.95
+    s = np.sin(ph) * np.exp(-t * 6.5)
+    s[:150] += np.linspace(0.8, 0, 150)          # click
+    return np.tanh(s * 2.2) * 0.98
 
 
 @lru_cache(maxsize=None)
@@ -77,6 +83,55 @@ def bass(m, dur):
     s = sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 7))   # sierra
     s = np.tanh(s * 1.4)
     return s * _env(n, 0.003, dur * 0.55) * 0.42
+
+
+@lru_cache(maxsize=None)
+def acid(m, dur, accent=False):
+    """Bajo acid estilo 303: sierra + filtro resonante con envolvente rápida."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = mtof(m)
+    x = 2 * ((t * f) % 1.0) - 1
+    x += 0.3 * (2 * ((t * f * 2) % 1.0) - 1)
+    fc0 = 5200.0 if accent else 3000.0
+    fc = 180 + (fc0 - 180) * np.exp(-t / (0.09 if accent else 0.06))
+    a = 1 - np.exp(-2 * np.pi * fc / SR)
+    y = np.empty(n)
+    y1 = y2 = 0.0
+    res = 0.6
+    for i in range(n):                            # low-pass 2 polos con realce
+        y1 += a[i] * (x[i] - y1 + res * (y1 - y2))
+        y2 += a[i] * (y1 - y2)
+        y[i] = y2
+    e = _env(n, 0.002, dur * 0.5) * np.minimum(1, (dur - t) / 0.02).clip(0)
+    return np.tanh(y * 1.8) * e * (0.5 if accent else 0.4)
+
+
+@lru_cache(maxsize=None)
+def crash():
+    n = int(1.4 * SR)
+    rng = np.random.default_rng(5)
+    s = rng.uniform(-1, 1, n)
+    s = np.diff(s, prepend=0)                     # paso-alto
+    return s * _env(n, 0.001, 0.4) * 0.22
+
+
+def riser(dur):
+    """Barrido ascendente de ruido + tono para anunciar la entrada."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(7)
+    s = np.diff(rng.uniform(-1, 1, n), prepend=0)
+    f = 200 * 2 ** (t / dur * 3)
+    s = s * 0.5 + 0.2 * np.sin(2 * np.pi * np.cumsum(f) / SR)
+    return s * (t / dur) ** 2.5 * 0.3
+
+
+def _duck(sig, bpm, depth=0.6):
+    """Sidechain: el volumen se hunde tras cada bombo y se recupera (pumping)."""
+    period = 60.0 / bpm
+    ph = ((np.arange(len(sig)) / SR) % period) / period
+    return sig * (1.0 - depth * np.exp(-ph * 9.0))
 
 
 @lru_cache(maxsize=None)
@@ -164,20 +219,24 @@ def _drums(s, bar0, bars, kick_on=True, hats=True, claps=True):
         base = b * 16
         for q in range(4):
             if kick_on:
-                s.add(base + q * 4, kick())
+                s.add(base + q * 4, kick(), gain=1.05)
             if hats:
                 s.add(base + q * 4 + 2, hat(True), pan=0.2)
-                s.add(base + q * 4 + 1, hat(), pan=-0.3, gain=0.6)
-                s.add(base + q * 4 + 3, hat(), pan=-0.3, gain=0.8)
+                s.add(base + q * 4 + 1, hat(), pan=-0.3, gain=0.65)
+                s.add(base + q * 4 + 3, hat(), pan=-0.3, gain=0.85)
+                if kick_on:
+                    s.add(base + q * 4, hat(), pan=0.25, gain=0.3)
         if claps:
             s.add(base + 4, clap())
             s.add(base + 12, clap())
 
 
 def track_pop_circuit():
-    """Tema A original: 132 BPM, La menor. Lead burbujeante saltarín."""
-    bpm, bars = 132, 36
+    """Tema A original: 134 BPM, La menor. Techno-dance con bajo acid 303,
+    sidechain al bombo y lead burbujeante saltarín."""
+    bpm, bars = POP_BPM, 36
     s = Seq(bpm, bars)
+    mus = Seq(bpm, bars)                          # bus melódico (recibe sidechain)
     prog = [(45, (57, 60, 64)), (41, (53, 57, 60)), (48, (55, 60, 64)), (43, (55, 59, 62))]
     # melodía original (paso, nota, duración en pasos) - 2 compases
     motif = [(0, 76, 1), (1, 81, 1), (3, 79, 1), (4, 76, 1), (6, 72, 2), (8, 74, 1),
@@ -187,37 +246,45 @@ def track_pop_circuit():
     answer = [(0, 84, 1), (2, 83, 1), (3, 81, 1), (5, 79, 1), (6, 81, 2), (8, 76, 1),
               (10, 77, 1), (11, 79, 1), (12, 76, 3), (16, 72, 1), (17, 74, 1), (18, 76, 1),
               (20, 81, 1), (21, 79, 1), (22, 76, 1), (24, 74, 2), (27, 72, 1), (28, 71, 1), (29, 72, 3)]
-    lead_l, lead_r = np.zeros(s.n), np.zeros(s.n)
+    acid_pat = [(0, 0, True), (3, 0, False), (6, 12, False), (8, 0, True),
+                (10, 7, False), (11, 0, False), (14, 12, False), (15, 7, False)]
     lead = Seq(bpm, bars)
     sections = [("intro", 4), ("A", 8), ("B", 8), ("break", 4), ("A", 8), ("outro", 4)]
     bar = 0
     for name, length in sections:
         _drums(s, bar, length, kick_on=name != "break", claps=name not in ("intro", "break"),
                hats=name != "break")
+        if name in ("A", "B"):
+            s.add(bar * 16, crash())
         for b in range(bar, bar + length):
             root, chord = prog[b % 4]
-            for k in range(8):                              # bajo en corcheas a contratiempo
-                if name != "break":
-                    note = root + (12 if k % 4 == 3 else 0)
-                    s.add(b * 16 + k * 2 + 1, bass(note, s.step * 1.6), gain=1.0)
+            if name in ("A", "B", "outro"):           # bajo acid 303 con acentos
+                for st, iv, acc in acid_pat:
+                    mus.add(b * 16 + st, acid(root + iv, s.step * (1.8 if acc else 1.3), acc))
             if name in ("break", "B", "outro"):
-                s.add(b * 16, pad(chord, s.step * 16), gain=1.2)
+                mus.add(b * 16, pad(chord, s.step * 16), gain=1.2)
             if name in ("A", "B", "break") and (b - bar) % 2 == 0:
                 mel = motif if name != "B" or (b - bar) % 4 == 0 else answer
                 for st, m, d in mel:
                     lead.add(b * 16 + st, pluck(m, s.step * d + 0.05), pan=-0.15 if st % 2 else 0.15)
+            if name in ("intro", "break") and b == bar + length - 1:
+                s.add(b * 16, riser(s.step * 16), gain=0.9)
         bar += length
-    lead_l, lead_r = s.echo(lead.L, lead.R, steps=3, fb=0.3)
-    s.L += lead_l
-    s.R += lead_r
+    ll, lr = s.echo(lead.L, lead.R, steps=3, fb=0.3)
+    mus.L += ll
+    mus.R += lr
+    s.L += _duck(mus.L, bpm, 0.62)
+    s.R += _duck(mus.R, bpm, 0.62)
     return s.render(), bpm
 
 
 def track_bell_matrix():
-    """Tema B original: 126 BPM, Mi menor. Campanas en ciclo de 15 pasos
-    sobre compases de 16 (polirritmia que evoluciona)."""
-    bpm, bars = 126, 36
+    """Tema B original: 128 BPM, Mi menor. Campanas en ciclo de 15 pasos
+    sobre compases de 16 (polirritmia que evoluciona), bajo rolling a
+    contratiempo y sidechain al bombo."""
+    bpm, bars = BELL_BPM, 36
     s = Seq(bpm, bars)
+    mus = Seq(bpm, bars)                          # bus melódico (recibe sidechain)
     prog = [(40, (52, 55, 59)), (36, (48, 52, 55)), (38, (50, 54, 57)), (35, (47, 50, 54))]
     cycle = [76, 71, 79, 78, 74, 71, 76, 83, 81, 79, 74, 78, 76, 71, 74]
     bells = Seq(bpm, bars)
@@ -225,15 +292,17 @@ def track_bell_matrix():
     bar = 0
     for name, length in sections:
         _drums(s, bar, length, kick_on=name not in ("intro", "break"),
-               claps=name == "B", hats=name != "break")
+               claps=name in ("A", "B"), hats=name != "break")
+        if name in ("A", "B"):
+            s.add(bar * 16, crash())
         for b in range(bar, bar + length):
             root, chord = prog[(b // 2) % 4]
-            if name not in ("break",):
-                for k in range(16):
-                    if k % 4 != 0:
-                        s.add(b * 16 + k, bass(root + (7 if k % 8 == 6 else 0), s.step * 0.9), gain=0.8)
+            if name in ("A", "B", "outro"):         # bajo rolling a contratiempo
+                for k in (2, 6, 10, 14):
+                    mus.add(b * 16 + k, bass(root, s.step * 1.8), gain=0.95)
+                mus.add(b * 16 + 15, bass(root + 12, s.step * 0.8), gain=0.5)
             if name in ("A", "break", "outro") and (b - bar) % 2 == 0:
-                s.add(b * 16, pad(chord, s.step * 32), gain=1.0)
+                mus.add(b * 16, pad(chord, s.step * 32), gain=1.0)
             if name in ("intro", "A", "B", "break", "outro"):
                 for k in range(16):
                     gstep = b * 16 + k
@@ -244,14 +313,19 @@ def track_bell_matrix():
                         m += 12
                     bells.add(gstep, bell(m, 1.2), pan=((gstep % 5) - 2) * 0.25,
                               gain=0.7 if k % 4 else 1.0)
+            if name in ("intro", "break") and b == bar + length - 1:
+                s.add(b * 16, riser(s.step * 16), gain=0.9)
         bar += length
     bl, br = s.echo(bells.L, bells.R, steps=3, fb=0.4)
-    s.L += bl
-    s.R += br
+    mus.L += bl
+    mus.R += br
+    s.L += _duck(mus.L, bpm, 0.5)
+    s.R += _duck(mus.R, bpm, 0.5)
     return s.render(), bpm
 
 
-GENERATED = [("Pop Circuit", track_pop_circuit), ("Bell Matrix", track_bell_matrix)]
+GENERATED = [("Pop Circuit", track_pop_circuit, POP_BPM),
+             ("Bell Matrix", track_bell_matrix, BELL_BPM)]
 
 
 def _write_wav(path, data):
@@ -286,12 +360,11 @@ class Jukebox:
 
     def _build(self):
         out = []
-        for name, fn in GENERATED:
+        for name, fn, bpm in GENERATED:
             path = CACHE_DIR / f"{name.replace(' ', '_').lower()}_v{SYNTH_VERSION}.wav"
-            bpm = 132 if "Pop" in name else 126
             if not path.exists():
                 try:
-                    data, bpm = fn()
+                    data, _ = fn()
                     _write_wav(path, data)
                 except Exception as exc:          # pragma: no cover
                     self.status = f"Error de audio: {exc}"
