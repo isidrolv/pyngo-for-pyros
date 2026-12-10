@@ -56,13 +56,11 @@ En FÁCIL los núcleos ocultos laten de vez en cuando. En los modos más altos, 
 
 ## Música
 
-El juego **sintetiza en tiempo real** (numpy) dos temas techno-dance **originales** y los alterna en bucle continuo:
-- **Pop Circuit** (134 BPM): lead de sintetizador burbujeante al estilo del electro-pop de los 70 sobre un **bajo acid estilo 303** con acentos.
-- **Bell Matrix** (128 BPM): campanas FM en un ciclo minimalista de 15 pasos sobre compases de 16, con **bajo rolling a contratiempo**.
+El juego **sintetiza** (numpy) dos temas techno-dance **originales** que rinden homenaje, por estilo y sonido, a *Popcorn* y *Tubular Bells*, y los alterna en bucle continuo. Las melodías son 100 % propias, así que no infringen derechos de autor:
+- **Palomitas Eléctricas** (140 BPM): lead analógico ultra-staccato que "rebota" a saltos de octava sobre un bajo saltarín. Tiene estructura dance completa: intro, build con redoble y riser, drop, break, segundo drop y outro, con sidechain al bombo.
+- **Campanas del Servidor** (128 BPM): un patrón hipnótico de piano en ciclo de 15 pasos sobre compases de 16. Va sumando capas (bajo, órgano, campanas tubulares graves) hasta un drop dance con las campanas al frente.
 
-Ambos comparten producción de pista de baile: bombo four-on-the-floor saturado, **sidechain** que bombea con cada bombo, hi-hats a semicorchea, claps y **risers/crashes** en los cambios de sección.
-
-La primera ejecución tarda un segundo en generarlos; después quedan en caché (`%APPDATA%\.pyngo_for_pyros\cache`). Los fondos laten al ritmo del BPM.
+La primera ejecución tarda unos segundos en generarlos; después quedan en caché (`%APPDATA%\.pyngo_for_pyros\cache`). Los fondos laten al ritmo del BPM.
 
 **¿Quieres Popcorn y Tubular Bells en versión techno?** Son obras con derechos de autor, así que no vienen incluidas. Pon tus propias versiones (compradas o con licencia) en la carpeta `music/`, por ejemplo `01_popcorn_techno.mp3` y `02_tubular_bells_techno.mp3`. El juego las alternará sin parar en lugar de los temas sintetizados.
 
