@@ -1,13 +1,10 @@
 """Sintetizador techno procedural + reproductor de música en bucle.
 
-Se generan dos temas techno-dance ORIGINALES que rinden homenaje, por estilo
-y sonido (no por melodía), a dos clásicos de la electrónica:
-  * "Palomitas Electricas"  (140 BPM) - lead analógico staccato y burbujeante
-  * "Campanas del Servidor" (128 BPM) - piano minimalista en 15/8 que suma
-    bajo, órgano y campanas tubulares hasta estallar en dance
-Ambos se alternan sin fin. Si colocas archivos .ogg/.mp3/.wav/.flac en la
-carpeta music/ (por ejemplo tus propias versiones techno con licencia de
-Popcorn y Tubular Bells), el juego reproduce y alterna ESOS en su lugar.
+Banda sonora: "Danza Alla Turca Techno", el Rondo alla Turca de Mozart
+(K.331, 1783) en versión techno-dance a 140 BPM. La melodía es de DOMINIO
+PÚBLICO (Mozart, †1791), así que se usa el tema real.
+Suena en bucle sin fin. Si colocas archivos .ogg/.mp3/.wav/.flac en la
+carpeta music/, el juego reproduce y alterna ESOS en su lugar.
 """
 import threading
 import time
@@ -20,7 +17,7 @@ import pygame
 from .config import CACHE_DIR, MUSIC_DIR
 
 SR = 44100
-SYNTH_VERSION = 5
+SYNTH_VERSION = 8
 
 
 def mtof(m):
@@ -286,120 +283,113 @@ def _build(mix, bar, bars):
 
 
 # ----------------------------------------------------------------- temas
-def track_palomitas():
-    """'Palomitas Eléctricas' - homenaje ORIGINAL al electro-pop de Moog de
-    finales de los 60: lead staccato que rebota a saltos de octava, en clave
-    dance a 140 BPM. Melodía 100 % propia."""
+def track_danza_turca():
+    """'Danza a la Turca Techno' - Rondo alla Turca de Mozart (K.331, 1783) en
+    versión techno-dance a 140 BPM, La menor. Melodía de DOMINIO PÚBLICO
+    (Mozart, †1791): se usa el tema real, con su turno inicial, sus escalas
+    ascendentes y el punto agudo en el do."""
     bpm = 140
-    # estructura (nombre, compases)
-    form = [("intro", 8), ("build", 4), ("drop", 16), ("break", 8), ("build", 4), ("drop", 16), ("outro", 8)]
+    form = [("intro", 6), ("build", 4), ("drop", 15), ("break", 8), ("build", 4), ("drop", 15), ("outro", 6)]
     bars = sum(b for _, b in form)
     mix = Mix(bpm, bars)
-    prog = [(45, (57, 60, 64)), (41, (53, 57, 60)), (43, (55, 59, 62)), (40, (52, 56, 59))]  # Am F G E
-    # frase A (4 compases, en semicorcheas): saltos de octava y rebotes
-    A = [(0, 69), (2, 81), (3, 79), (4, 76), (6, 72), (7, 74), (8, 76), (10, 88), (11, 86), (12, 84),
-         (14, 81), (16, 77), (18, 89), (19, 88), (20, 84), (22, 81), (23, 79), (24, 77), (26, 76), (28, 74),
-         (30, 72), (32, 79), (34, 91), (35, 89), (36, 86), (38, 83), (40, 79), (42, 81), (43, 83), (44, 86),
-         (46, 83), (48, 80), (50, 92), (51, 88), (52, 83), (54, 80), (56, 76), (58, 80), (59, 83), (60, 88)]
-    # frase B: respuesta en registro grave con contratiempos
-    B = [(0, 64), (1, 69), (3, 72), (5, 76), (6, 74), (8, 72), (9, 69), (11, 72), (13, 77), (14, 76),
-         (16, 74), (17, 77), (19, 81), (21, 79), (22, 77), (24, 76), (26, 74), (27, 72), (28, 71), (30, 67),
-         (32, 67), (33, 71), (35, 74), (37, 79), (38, 77), (40, 76), (42, 74), (43, 71), (44, 76), (46, 79),
-         (48, 76), (49, 80), (51, 83), (53, 88), (54, 86), (56, 83), (58, 80), (60, 76), (62, 71)]
+    # Tema principal de Mozart (La menor): ciclo de 3 compases (48 semicorcheas)
+    theme = [(0, 71), (1, 69), (2, 68), (3, 69),                       # B A G# A (el turno)
+             (4, 72, 2), (8, 74), (9, 72), (10, 71), (11, 72),         # C | D C B C
+             (12, 76, 2), (16, 77), (17, 76), (18, 75), (19, 76),       # E | F E D# E
+             (20, 83), (21, 81), (22, 80), (23, 81),                   # B A G# A
+             (24, 83), (25, 81), (26, 80), (27, 81),
+             (28, 84), (29, 81), (30, 84, 2),                         # C6 A5 C6
+             (32, 83), (33, 81), (34, 79), (35, 81),                   # B A G A
+             (36, 83), (37, 81), (38, 79), (39, 81),
+             (40, 83), (41, 81), (42, 79), (43, 78),                   # B A G F#
+             (44, 76, 4)]                                              # E5
+    # final nuevo del reprise (después de la sección central)
+    ending = [(0, 84), (1, 81), (2, 82), (4, 84), (5, 82), (6, 81), (7, 80), (8, 81),
+              (9, 76), (10, 77), (11, 74), (12, 72), (13, 71), (14, 69), (15, 71), (16, 69, 8)]
+    # sección central en Do mayor (notas superiores del original)
+    middle = [(0, 76), (1, 77), (2, 79), (3, 79), (4, 81), (5, 79), (6, 77), (7, 76),
+              (8, 74), (9, 76), (10, 77), (11, 79), (12, 79), (13, 81), (14, 79), (15, 77),
+              (16, 76), (17, 74), (18, 72), (19, 74), (20, 76), (21, 76), (22, 77), (23, 76),
+              (24, 74), (25, 72), (26, 71), (27, 72), (28, 74), (29, 76), (30, 76), (31, 77)]
+    chords = [(45, (57, 60, 64)), (40, (52, 56, 59, 62)),             # Am | E7
+              (36, (48, 52, 55)), (43, (55, 59, 62, 65))]             # C  | G7
+
+    def shift(notes, off):
+        return [(s + off, m, *rest) for s, m, *rest in notes]
+
     bar = 0
-    for name, length in form:
+    for si, (name, length) in enumerate(form):
         for i in range(length):
             b = bar + i
-            root, chord = prog[(b // 1) % 4] if name != "intro" else prog[(b // 2) % 4]
             if name == "intro":
-                _beat(mix, b, kick_on=i >= 4, claps=False, offhat=i >= 4)
+                _beat(mix, b, kick_on=i >= 3, claps=False, offhat=i >= 3)
             elif name == "drop":
                 _beat(mix, b)
             elif name == "outro":
-                _beat(mix, b, claps=i < 4, hats=i < 6)
+                _beat(mix, b, kick_on=i < 4, claps=i < 3, hats=i < 5)
+            elif name == "break" and i >= 4:
+                _beat(mix, b, kick_on=False, claps=False, offhat=False)
+            # armonía
+            if name == "break":
+                root, chord = chords[2] if i % 4 < 2 else chords[3]
+            else:
+                root, chord = chords[0] if i % 3 != 1 else chords[1]
+            if name in ("build", "drop", "break", "outro"):
+                mix.add("pad", b * 16, pad(chord, mix.step * 16), gain=0.9 if name == "drop" else 1.2)
+            # bajo a contratiempo, dejando hueco al tema
+            if name == "drop" or (name == "intro" and i >= 3) or (name == "outro" and i < 4):
+                for k in (2, 6, 10, 14):
+                    mix.add("bass", b * 16 + k, bass(root + (12 if k == 10 else 0), mix.step * 1.9), gain=0.9)
             elif name == "break":
-                if i >= 4:
-                    _beat(mix, b, kick_on=False, claps=False, offhat=False)
-            # bajo saltarín a corcheas con octavas
-            if name in ("drop", "outro") or (name == "intro" and i >= 4):
-                for k in range(8):
-                    mix.add("bass", b * 16 + k * 2, bass(root + (12 if k % 2 else 0), mix.step * 1.7))
-            if name in ("break", "build", "drop"):
-                mix.add("pad", b * 16, pad(chord, mix.step * 16), gain=0.9 if name == "drop" else 1.3)
-            # melodía
-            phrase = None
-            if name == "drop":
-                phrase = A if (i // 4) % 2 == 0 else B
-            elif name == "break":
-                phrase = B
-            elif name == "intro" and i >= 4:
-                phrase = A
-            if phrase is not None and i % 4 == 0:
-                tr = 0 if name != "break" else -12
-                for st, m in phrase:
-                    mix.add("lead", b * 16 + st, bounce(m + tr, mix.step * 0.9),
-                            pan=0.25 if st % 4 == 2 else -0.15, gain=0.8 if name == "intro" else 1.0)
-        if name == "build":
-            _build(mix, bar, length)
-        bar += length
-    return mix.render(), bpm
-
-
-def track_campanas():
-    """'Campanas del Servidor' - homenaje ORIGINAL al rock progresivo
-    minimalista de los 70: un patrón de piano en 15/8 que hipnotiza y va
-    sumando capas (bajo, órgano, campanas tubulares) hasta estallar en dance
-    a 128 BPM. Patrón 100 % propio."""
-    bpm = 128
-    form = [("piano", 8), ("layers", 8), ("build", 4), ("drop", 16), ("break", 8), ("build", 4),
-            ("drop", 16), ("outro", 8)]
-    bars = sum(b for _, b in form)
-    mix = Mix(bpm, bars)
-    prog = [(40, (52, 55, 59)), (36, (48, 52, 55)), (43, (55, 59, 62)), (38, (50, 54, 57))]  # Em C G D
-    cycle = [64, 71, 67, 74, 71, 76, 74, 67, 79, 76, 71, 74, 69, 72, 71]      # ciclo de 15 pasos
-    bells_line = [76, 74, 71, 79]                                            # una campana por compás
-    bar = 0
-    gstep = 0
-    for name, length in form:
-        for i in range(length):
-            b = bar + i
-            root, chord = prog[(b // 2) % 4]
-            # piano minimalista, siempre presente salvo en el build final
-            for k in range(16):
-                m = cycle[(b * 16 + k) % len(cycle)]
-                if name in ("drop",) and (b * 16 + k) % 3 == 0:
-                    m += 12
-                vel = 1.0 if k % 4 == 0 else 0.7
-                mix.add("lead", b * 16 + k, piano(m, 1.2), pan=((k % 5) - 2) * 0.2,
-                        gain=vel * (0.8 if name in ("drop", "outro") else 1.0))
-            if name in ("layers", "drop", "break", "outro"):
-                for k in (0, 6, 10):
-                    mix.add("bass", b * 16 + k, bass(root, mix.step * 3))
-            if name in ("layers", "break") or (name == "drop" and i % 2 == 0):
+                for k in (0, 8):
+                    mix.add("bass", b * 16 + k, bass(root, mix.step * 6), gain=0.7)
+            # melodía: el tema de Mozart, siempre al frente
+            if name == "intro":
+                if i % 3 == 0:
+                    for st, m, *d in theme:
+                        dur = mix.step * (d[0] if d else 1)
+                        mix.add("lead", b * 16 + st, piano(m, dur + 0.5), gain=1.1)
+                        mix.add("lead", b * 16 + st, bounce(m, dur * 0.9), gain=0.8)
+            elif name == "build":
                 if i % 2 == 0:
-                    mix.add("organ", b * 16, organ(chord, mix.step * 32))
-            if name in ("drop", "outro") or (name == "layers" and i >= 4):
-                mix.add("bells", b * 16, tubular(bells_line[b % 4] - 12),
-                        gain=1.0 if name == "drop" else 0.7)
-            if name == "drop":
-                _beat(mix, b)
-                if i % 4 == 3:
-                    mix.add("bells", b * 16 + 8, tubular(bells_line[(b + 1) % 4]), gain=0.6)
-            elif name == "layers":
-                _beat(mix, b, kick_on=False, claps=False, offhat=i >= 4)
+                    for st, m, *d in theme[:16]:
+                        mix.add("lead", b * 16 + st, bounce(m + 12, mix.step * (d[0] if d else 1) * 0.9),
+                                gain=0.6 + 0.6 * i / length)
+            elif name == "break":
+                if i % 2 == 0:
+                    for st, m, *d in middle:
+                        mix.add("lead", b * 16 + st, piano(m, mix.step * 1.2), gain=1.0)
             elif name == "outro":
-                _beat(mix, b, claps=False, hats=i < 4)
-            if name in ("break", "build"):
-                mix.add("pad", b * 16, pad(chord, mix.step * 16), gain=1.2)
+                if i == 0:
+                    for st, m, *d in theme:
+                        dur = mix.step * (d[0] if d else 1)
+                        mix.add("lead", b * 16 + st, bounce(m + 12, dur * 0.9), gain=1.2)
+                elif i == 3:
+                    for st, m, *d in ending:
+                        dur = mix.step * (d[0] if d else 1)
+                        mix.add("lead", b * 16 + st, piano(m, dur + 0.6), gain=1.1)
+                        mix.add("lead", b * 16 + st, bounce(m, dur * 0.9), gain=0.9)
+            elif name == "drop":
+                if i % 3 == 0:
+                    notes = theme
+                    if si == 5 and i == length - 3:      # segundo drop: final nuevo
+                        notes = theme[:24] + shift(ending, 24)
+                    for st, m, *d in notes:
+                        dur = mix.step * (d[0] if d else 1)
+                        mix.add("lead", b * 16 + st, bounce(m + 12, dur * 0.95),
+                                pan=0.15 if st % 4 == 2 else -0.1, gain=1.6)
+                        mix.add("lead", b * 16 + st, bounce(m, dur * 0.95), gain=0.8)
+                        if d and d[0] >= 2:
+                            mix.add("lead", b * 16 + st, piano(m + 12, dur + 0.6), gain=0.7)
         if name == "build":
             _build(mix, bar, length)
+        if name == "drop":
+            mix.add("bells", bar * 16, tubular(57), gain=0.6)
         bar += length
-        gstep += length * 16
-    return mix.render(echo_steps=3), bpm
+    return mix.render(echo=("bells",)), bpm
 
 
-GENERATED = [("Palomitas Electricas", track_palomitas, 140),
-             ("Campanas del Servidor", track_campanas, 128)]
+GENERATED = [("Danza Alla Turca Techno", track_danza_turca, 140)]
 
 
 def _write_wav(path, data):

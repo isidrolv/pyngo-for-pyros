@@ -178,6 +178,21 @@ class Game:
         self.settings["music"] = self.jukebox.enabled
         save_json(SETTINGS_FILE, self.settings)
 
+    def set_fullscreen(self, on):
+        """Elige pantalla completa o ventana: recrea el display con los mismos
+        flags que el arranque (SCALED + vsync) y persiste la elección."""
+        on = bool(on)
+        flags = pygame.SCALED | (pygame.FULLSCREEN if on else 0)
+        try:
+            try:
+                self.screen = pygame.display.set_mode((SCREEN_W, SCREEN_H), flags, vsync=1)
+            except pygame.error:
+                self.screen = pygame.display.set_mode((SCREEN_W, SCREEN_H), flags)
+        except pygame.error:
+            return                                    # conserva el modo actual
+        self.settings["fullscreen"] = on
+        self.save_settings()
+
     # ------------------------------------------------------------- partida
     def new_game(self):
         self.score = 0
@@ -699,8 +714,7 @@ class Game:
     def on_key(self, ev):
         k = ev.key
         if k == pygame.K_F11 or (k == pygame.K_RETURN and ev.mod & pygame.KMOD_ALT):
-            pygame.display.toggle_fullscreen()
-            self.settings["fullscreen"] = not self.settings.get("fullscreen", False)
+            self.set_fullscreen(not self.settings.get("fullscreen", False))
             return
         if k == pygame.K_m:
             self.jukebox.toggle()
@@ -770,8 +784,7 @@ class Game:
             elif item == "MÚSICA":
                 self.jukebox.toggle()
             elif item == "PANTALLA COMPLETA":
-                pygame.display.toggle_fullscreen()
-                self.settings["fullscreen"] = not self.settings.get("fullscreen", False)
+                self.set_fullscreen(not self.settings.get("fullscreen", False))
             self.save_settings()
 
     # ------------------------------------------------------------- dibujo

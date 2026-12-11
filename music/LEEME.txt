@@ -1,11 +1,11 @@
 Pon aquí tus propias pistas (.ogg, .mp3, .wav, .flac u .opus).
 
 Si esta carpeta contiene audio, PYNGO for Pyros las reproduce en bucle en
-orden alfabético, alternándolas sin fin, en lugar de los temas sintetizados.
+orden alfabético, alternándolas sin fin, en lugar del tema sintetizado
+(Danza Alla Turca Techno).
 
-Ejemplo para alternar tus versiones techno (con licencia) de Popcorn y Tubular Bells:
-  01_popcorn_techno.mp3
-  02_tubular_bells_techno.mp3
+Ejemplo:
+  01_mi_tema.mp3
+  02_otro_tema.mp3
 
-Estos archivos NO se suben al repositorio (.gitignore), porque son material
-con derechos de autor.
+Estos archivos NO se suben al repositorio (.gitignore).

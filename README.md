@@ -1,7 +1,7 @@
 # PYNGO for Pyros
 
 Arcade de laberintos de bloques para PC hecho en Python, con estética **techno/synthwave neón** y banda sonora techno que suena sin parar.
-Pertenece al género de los clásicos de "empujar bloques de hielo" de principios de los 80, pero los personajes, el arte, los laberintos y la música son originales.
+Pertenece al género de los clásicos de "empujar bloques de hielo" de principios de los 80, pero los personajes, el arte y los laberintos son originales, y la música es un arreglo techno-dance del Rondo alla Turca de Mozart (dominio público).
 
 ![Título](docs/titulo.png)
 ![Juego](docs/juego.png)
@@ -17,7 +17,7 @@ Eres **Pyro**, un robotito de fuego atrapado en un servidor infectado por **Glit
 | Descarga eléctrica (contra el muro exterior) | Espacio pegado al borde |
 | Pausa | P / Esc |
 | Música on/off · siguiente tema | M · N |
-| Pantalla completa | F11 o Alt+Enter |
+| Pantalla completa | F11 / Alt+Enter, o opción PANTALLA COMPLETA del menú |
 
 - **Empuja** un bloque: se desliza hasta chocar y **aplasta** a los Glitchers que pille (500 / 1500 / 4000 / 8000… por combo).
 - Si el bloque no tiene hueco detrás, **se rompe**. Algunos bloques esconden **núcleos**: parpadean al empezar el nivel. Si rompes uno, eliminas un Glitcher antes de que nazca (+500).
@@ -56,13 +56,12 @@ En FÁCIL los núcleos ocultos laten de vez en cuando. En los modos más altos, 
 
 ## Música
 
-El juego **sintetiza** (numpy) dos temas techno-dance **originales** que rinden homenaje, por estilo y sonido, a *Popcorn* y *Tubular Bells*, y los alterna en bucle continuo. Las melodías son 100 % propias, así que no infringen derechos de autor:
-- **Palomitas Eléctricas** (140 BPM): lead analógico ultra-staccato que "rebota" a saltos de octava sobre un bajo saltarín. Tiene estructura dance completa: intro, build con redoble y riser, drop, break, segundo drop y outro, con sidechain al bombo.
-- **Campanas del Servidor** (128 BPM): un patrón hipnótico de piano en ciclo de 15 pasos sobre compases de 16. Va sumando capas (bajo, órgano, campanas tubulares graves) hasta un drop dance con las campanas al frente.
+El juego **sintetiza en tiempo real** (numpy) su banda sonora y la repite en bucle continuo:
+- **Danza Alla Turca Techno** (140 BPM): el **Rondo alla Turca de Mozart** (K.331, 1783) en versión techno-dance. La melodía es de **dominio público** (Mozart, †1791), así que el juego usa el tema real en La menor: el turno inicial B-A-G♯-A, las escalas ascendentes, el punto agudo en el do y el final nuevo del reprise. Producción dance completa: bombo four-on-the-floor con sidechain, bajo a contratiempo, builds con redoble y riser, dos drops, break con piano y outro.
 
-La primera ejecución tarda unos segundos en generarlos; después quedan en caché (`%APPDATA%\.pyngo_for_pyros\cache`). Los fondos laten al ritmo del BPM.
+La primera ejecución tarda unos segundos en generarla; después queda en caché (`%APPDATA%\.pyngo_for_pyros\cache`). Los fondos laten al ritmo del BPM.
 
-**¿Quieres Popcorn y Tubular Bells en versión techno?** Son obras con derechos de autor, así que no vienen incluidas. Pon tus propias versiones (compradas o con licencia) en la carpeta `music/`, por ejemplo `01_popcorn_techno.mp3` y `02_tubular_bells_techno.mp3`. El juego las alternará sin parar en lugar de los temas sintetizados.
+¿Quieres otra banda sonora? Pon tus propias pistas (.ogg/.mp3/.wav/.flac/.opus) en la carpeta `music/` y el juego las reproducirá en orden alfabético, alternándolas sin parar, en lugar del tema sintetizado.
 
 ## Gráficos y DirectX
 
